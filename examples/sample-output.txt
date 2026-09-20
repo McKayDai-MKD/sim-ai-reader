@@ -1,0 +1,82 @@
+==============================================================================
+改前示例（无 H1）  (2 KB)
+  H1：整页没有 H1 标签
+
+  【模板剥离成功】AI 看到的窗口（202 字符）
+  ↳ 找不到锚点，摘要退化为抓页面开头：
+  ------------------------------------------------------------------------
+  | English Español Русский العربية info@example-factory.com +86 138 000
+  | 0 0000 Architecture Aluminium Profile Industrial Aluminium Profile L
+  | eave A Message — If you are interested in our products and want to
+  ------------------------------------------------------------------------
+  无锚点：整个窗口给了页面开头，其中导航类词 3 个
+  ⚠ 末尾正在句子中间被切断
+
+  【模板剥离失败】AI 看到的窗口（202 字符）
+  ↳ 找不到锚点，摘要退化为抓页面开头：
+  ------------------------------------------------------------------------
+  | English Español Русский العربية info@example-factory.com +86 138 000
+  | 0 0000 ABC ALUMINIUM Home About Us Products Custom Aluminium Profile
+  |  Certificate News Contact Us Architecture Aluminium Profile Indust
+  ------------------------------------------------------------------------
+  无锚点：整个窗口给了页面开头，其中导航类词 7 个
+  ⚠ 末尾正在句子中间被切断
+
+  它能答上什么：
+    ✓ 它做什么产品  ← aluminium、profile
+    ✓ 它是工厂还是中间商  ← factory
+    ✗ 它在哪
+    ✗ 它有什么资质和体量
+    ✗ 怎么联系它
+
+  窗口外第一句（差一截就被看到）：know more details, please leave a message here, we will reply to you as soon as possible.
+
+  改法（严重度 70/100）：
+    1. 整页没有 H1 标签：页面上那句「你是谁」只是排版上的大字，机器找不到锚点，摘要退化成抓页面开头（通常就是导航菜单）→ 用真正的 H1 标签把身份句包起来
+    2. 窗口里数出 7 个导航类词：这段文字对买家零信息量，却占满了摘录额度 → 把导航压到最简，或让身份句在源码里排到导航之前
+    3. 窗口里读不到所在地 → 出口买家看地点，补城市/省份
+==============================================================================
+改后示例（H1 顶到最前）  (2 KB)
+  H1：Aluminium Profile Manufacturer & Exporter in Foshan, China
+
+  【模板剥离成功】AI 看到的窗口（202 字符）
+  ------------------------------------------------------------------------
+  |  Aluminium Profile Manufacturer & Exporter in Foshan, China We manuf
+  | acture custom aluminium profiles for construction and industrial use
+  | , and we have been exporting since 1998. Our factory takes 60,000 
+  ------------------------------------------------------------------------
+  [#################...........................................]   (=模板  #H1  .正文)
+  预算：模板 0 + H1 58 = 58，留给正文 144 字符
+  ⚠ 末尾正在句子中间被切断
+
+  【模板剥离失败】AI 看到的窗口（202 字符）
+  ------------------------------------------------------------------------
+  |  Aluminium Profile Manufacturer & Exporter in Foshan, China We manuf
+  | acture custom aluminium profiles for construction and industrial use
+  | , and we have been exporting since 1998. Our factory takes 60,000 
+  ------------------------------------------------------------------------
+  [#################...........................................]   (=模板  #H1  .正文)
+  预算：模板 0 + H1 58 = 58，留给正文 144 字符
+  ⚠ 末尾正在句子中间被切断
+
+  它能答上什么：
+    ✓ 它做什么产品  ← aluminium、profile、profiles
+    ✓ 它是工厂还是中间商  ← exporter、factory、manufacture、manufacturer
+    ✓ 它在哪  ← china、foshan
+    ✓ 它有什么资质和体量  ← since 1998
+    ✗ 怎么联系它
+
+  窗口外第一句（差一截就被看到）：uare meters with 320 employees, and we hold ISO 9001 and CE.
+==============================================================================
+汇总：成功 2/2
+  整页没有 H1 标签      : 1 家（50%）
+  H1 是空壳（无文字）   : 0 家
+  H1 在模板里被剥掉     : 0 家   （三项可重叠）
+  模板消耗中位（剥离后）: 0 字符（1 家有锚点）
+  模板消耗中位（失败时）: 0 字符
+  答得上「它做什么产品」: 2/2
+  答得上「它是工厂还是中间商」: 2/2
+  答得上「它在哪」: 1/2
+  答得上「它有什么资质和体量」: 1/2
+  答得上「怎么联系它」: 0/2
+  严重度中位            : 35（≥60 的 1 家）
