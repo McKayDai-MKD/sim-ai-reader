@@ -51,6 +51,9 @@ LEAD = 7              # 锚点前回退字符数
 BUDGET = WINDOW - LEAD
 MARKC = "\u0001"
 
+# 关闭证书校验是个明确的取舍：外贸小站常有过期或自签证书，严格校验会让
+# 一批站直接抓不到。本工具只做只读的公开页面抓取、不携带任何凭证，
+# 风险限于「拿到的内容可能被中间人替换」——用于结构诊断可以接受。
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
 CTX.verify_mode = ssl.CERT_NONE
@@ -69,15 +72,23 @@ NAV = re.compile(
     r"All rights reserved)\b", re.I)
 
 CATEGORY = re.compile(
-    r"\b(?:cookware|kitchenware|lightings?|luminaires?|lamps?|led|aluminum|aluminium|"
+    r"\b(?:cookware|kitchenware|lightings?|luminaires?|lamps?|aluminum|aluminium|"
     r"profiles?|silicone|hardware|fasteners?|screws?|bolts?|machining|cnc|castings?|"
-    r"stamping|injection|moulds?|molds?|toolings?|parts?|components?|furniture|sofas?|"
+    r"stamping|injection|moulds?|molds?|toolings?|parts?(?!\s+of\b)|components?|"
+    r"furniture|sofas?|"
     r"textiles?|fabrics?|apparel|garments?|packaging|boxes?|bottles?|tools?|valves?|"
     r"pumps?|motors?|batteries|solar|panels?|pipes?|tubes?|sheets?|coils?|wires?|"
     r"cables?|glass|ceramics?|tiles?|paper|bags?|gloves?|brushes?|inks?|coatings?)\b"
     r"|(?:厨具|灯具|照明|铝型材|硅胶|五金|紧固件|螺丝|模具|机加工|铸件|冲压|注塑|"
     r"配件|零部件|家具|纺织|服装|包装|阀门|水泵|电机|电池|光伏|管材|板材|陶瓷|"
     r"玻璃|纸品|箱包|手套|刷子|油墨|涂料)", re.I)
+
+# led 单独大小写敏感：大写的 LED 是灯具，小写的 led 是 lead 的过去式
+# （"We led the market" 会被误判成「答得上它做什么产品」）
+LED_SENS = re.compile(r"\bLEDs?\b")
+
+# parts? 加了负向断言排除 "parts of ..."：那是「世界许多地方」，
+# 不是产品配件——B2B 开头文案里这句话很常见
 
 IDENTITY = re.compile(
     r"\b(?:manufactur\w*|factories|factory|plants?|mills?|workshops?|foundr\w*|"
@@ -113,7 +124,7 @@ CONTACT = re.compile(
 # 五问：B 端买家问得最多、且一段页面介绍理应能答上的
 # 一个问题上挂多条正则（大小写策略不同，不能合并）
 QUESTION_PATTERNS = [
-    ("它做什么产品", [CATEGORY]),
+    ("它做什么产品", [CATEGORY, LED_SENS]),
     ("它是工厂还是中间商", [IDENTITY, IDENTITY_ABBR]),
     ("它在哪", [GEO]),
     ("它有什么资质和体量", [CERT, CERT_MIX, TRUST]),
@@ -122,15 +133,23 @@ QUESTION_PATTERNS = [
 
 
 def build_questions(extra: str = "") -> list:
-    """extra 是逗号分隔的自定义行业词，补进「做什么产品」的判定。"""
+    """extra 是逗号分隔的自定义行业词，补进「做什么产品」的判定。
+
+    自定义词也带 \b 边界——否则补一个 ink 会命中 thinking。
+    """
     if extra:
         words = [w.strip() for w in extra.split(",") if w.strip()]
         pat = "|".join(re.escape(w) for w in words)
-        cat = re.compile(CATEGORY.pattern + r"|(?:" + pat + r")", re.I)
+        extra_pat = re.compile(r"\b(?:" + pat + r")\b", re.I)
     else:
-        cat = CATEGORY
-    return [(label, [cat] if label == "它做什么产品" else pats)
-            for label, pats in QUESTION_PATTERNS]
+        extra_pat = None
+    out = []
+    for label, pats in QUESTION_PATTERNS:
+        ps = list(pats)
+        if label == "它做什么产品" and extra_pat is not None:
+            ps.append(extra_pat)
+        out.append((label, ps))
+    return out
 
 
 # ---------------------------------------------------------------- 抓取
@@ -176,6 +195,10 @@ def segments(html: str, strict: bool) -> dict:
     """把页面切成 (H1 前文本, H1 文本, H1 后文本)"""
     m = re.search(r"<body[^>]*>(.*?)</body>", html, re.S | re.I)
     body = m.group(1) if m else html
+    # 先剥注释。注释里的 <h1> 会把锚点劫持走，而 to_text 又会把整段注释
+    # 当成一个标签删掉（连带吃掉定位标记）——结果是「有 H1 的页面被误报成
+    # 没有 H1」。真实提取器一律先剥注释，这里必须跟上。
+    body = re.sub(r"<!--.*?-->", " ", body, flags=re.S)
     body = _drop(body, ["script", "style", "noscript", "svg", "iframe", "template"])
     if strict:
         body = _drop(body, ["header", "nav", "footer", "aside"])
@@ -264,6 +287,10 @@ def verdict(row: dict) -> tuple[list[str], int]:
         fixes.append("H1 在页眉/导航容器内：模板一被剥离，锚点跟着消失，"
                      "两档结论相反 → 把 H1 移到主内容区（header/nav 之外）")
         score += 30
+    if row.get("thin"):
+        fixes.append("静态抓取几乎读不到正文（不足 200 字符）：页面多半靠脚本渲染，"
+                     "而抓取器多数不执行脚本 → 关键介绍文字要出现在 HTML 源码里")
+        score += 20
     if not row["raw"]["snippet"]:
         return fixes, min(score, 100)
 
@@ -303,10 +330,6 @@ def verdict(row: dict) -> tuple[list[str], int]:
     if ans.get("怎么联系它"):
         fixes.append("联系信息出现在摘要窗口里：B 端摘要通常不需要，"
                      "它挤占了产品与身份的额度 → 联系方式挪到页面下方或联系页")
-    if row.get("thin"):
-        fixes.append("静态抓取几乎读不到正文（不足 200 字符）：页面多半靠脚本渲染，"
-                     "而抓取器多数不执行脚本 → 关键介绍文字要出现在 HTML 源码里")
-        score += 20
     return fixes, min(score, 100)
 
 
@@ -364,6 +387,8 @@ def print_row(r: dict, size: int, verbose: bool = True) -> None:
         print(f"✗ {r['url']}\n  {r.get('err')}")
         return
     print(f"{r['url']}  ({r.get('size_kb')} KB)")
+    if r.get("oversize"):
+        print("  ⚠ 页面超过 4MB：真实抓取器会直接拒读，整页内容都进不了索引")
     if r.get("thin"):
         print("  ⚠ 静态抓取几乎读不到正文：页面可能靠脚本渲染，"
               "而抓取器多数不执行脚本")
