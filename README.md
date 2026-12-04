@@ -73,6 +73,16 @@ python sim_ai_reader.py ./页面-改前.html ./页面-改后.html
 
 ## 输出长什么样
 
+拿它跑我自己的站（`python sim_ai_reader.py https://mckaydai.com`）：
+
+![sim-ai-reader 对一个真实站点运行](docs/demo.png)
+
+注意那五个 ✗ —— 一个写了二十年后端的人的站，被 AI 读到的内容答不上「做什么产品 / 是谁 / 在哪」任何一问。
+这不是工具的毛病，是页面的毛病：自我介绍写在了机器不读的位置。
+
+工具会同时跑两档模拟（严格 / 宽松），两段窗口长得几乎一样——差别在于页面上有导航、语言切换器这类
+噪声时，严格档把它们剥掉，宽松档保留。真实站上两者常常重合，这本身也是信息。
+
 完整示例见 [`examples/sample-output.txt`](examples/sample-output.txt)，这里截一段：
 
 ```

@@ -1,0 +1,48 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e1116;padding:24px 28px;width:1000px;color:#c9d1d9;
+ font-family:"Cascadia Mono","Consolas","Menlo","Microsoft YaHei",monospace;font-size:12.5px;line-height:1.6}
+.bar{display:flex;gap:6px;margin-bottom:14px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.title{color:#5b6470;font-size:11px;margin-left:8px;letter-spacing:.03em}
+pre{white-space:pre}
+.bad{color:#f85149}.ok{color:#3fb950}.warn{color:#d29922}
+.hdr{color:#58a6ff;font-weight:600}.dim{color:#8b949e}
+.rule{color:#30363d}.box{color:#e6edf3}
+.url{color:#79c0ff;font-weight:600}</style></head><body><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="title">sim-ai-reader &#8212; python sim_ai_reader.py https://mckaydai.com</span></div><pre><span class="rule">==============================================================================</span>
+<span class="url">https://mckaydai.com  (56 KB)</span>
+  H1：I don&#x27;t rebuild your product. I put AI inside it.
+
+<span class="hdr">  【模板剥离成功】AI 看到的窗口（202 字符）</span>
+  ------------------------------------------------------------------------
+<span class="box">  | 2005 年至今 I don&#x27;t rebuild your product. I put AI inside it. 我不重做你的产品，</span>
+<span class="box">  |  只把 AI 装进去。 Twenty years writing production backends — C#, then Java</span>
+<span class="box">  | , then Node and Strapi. The recent years go into one thing: puttin</span>
+  ------------------------------------------------------------------------
+<span class="box">  [==###############...........................................]   (=模板  #H1  .正文)</span>
+  预算：模板 8 + H1 49 = 57，留给正文 145 字符
+<span class="warn">  ⚠ 末尾正在句子中间被切断</span>
+
+<span class="hdr">  【模板剥离失败】AI 看到的窗口（202 字符）</span>
+  ------------------------------------------------------------------------
+<span class="box">  | 2005 年至今 I don&#x27;t rebuild your product. I put AI inside it. 我不重做你的产品，</span>
+<span class="box">  |  只把 AI 装进去。 Twenty years writing production backends — C#, then Java</span>
+<span class="box">  | , then Node and Strapi. The recent years go into one thing: puttin</span>
+  ------------------------------------------------------------------------
+<span class="box">  [==###############...........................................]   (=模板  #H1  .正文)</span>
+  预算：模板 8 + H1 49 = 57，留给正文 145 字符
+<span class="warn">  ⚠ 末尾正在句子中间被切断</span>
+
+  它能答上什么：
+<span class="bad">    ✗ 它做什么产品</span>
+<span class="bad">    ✗ 它是工厂还是中间商</span>
+<span class="bad">    ✗ 它在哪</span>
+<span class="bad">    ✗ 它有什么资质和体量</span>
+<span class="bad">    ✗ 怎么联系它</span>
+
+  窗口外第一句（差一截就被看到）：models inside systems that already run, without asking anyone to rewrite them in Python.
+
+  改法（严重度 55/100）：
+<span class="dim">    1. 窗口里读不到产品类别 → 把「做什么产品」写进 H1 或 H1 后的第一句</span>
+<span class="dim">    2. 窗口里读不到身份（工厂/贸易商）→ 同一句里补 manufactur/factory 这类词</span>
+<span class="dim">    3. 窗口里读不到所在地 → 出口买家看地点，补城市/省份</span></pre></body></html>
