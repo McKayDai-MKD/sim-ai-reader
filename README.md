@@ -217,6 +217,10 @@ python -m unittest discover -s tests -v
 - 想知道「我的页面在 AI 眼里是什么样」的站长
 - 给客户做诊断的服务方——结论可复核，不是话术
 
+## 相关仓库
+
+[ai-search-audit](https://github.com/McKayDai-MKD/ai-search-audit) 管的是另一半：站点对 AI 搜索是否可见、可引用——robots、sitemap、`llms.txt`、结构化数据，并和上一次的结果对比。本仓库模拟的是「摘要工具从页面里实际读到了什么」；那个仓库检查的是「门开没开」。
+
 ## 许可
 
 MIT，随便用，见 [LICENSE](LICENSE)。
