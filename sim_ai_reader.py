@@ -336,7 +336,12 @@ def verdict(row: dict) -> tuple[list[str], int]:
 def analyse(url: str, size: int = WINDOW, align: bool = True,
             extra: str = "") -> dict:
     row: dict = dict(url=url)
-    local = url.lower().endswith((".html", ".htm")) or url.startswith("file://")
+    low = url.lower()
+    # 只看扩展名会把 https://x.com/about.html 当成磁盘路径，open() 直接报
+    # [Errno 22]（README 的核心用法就是直接喂 URL）。远程地址先按 scheme 排除，
+    # 扩展名只用于识别本地文件；file:// 一律本地。
+    is_remote = low.startswith(("http://", "https://"))
+    local = (not is_remote and low.endswith((".html", ".htm"))) or low.startswith("file://")
     try:
         if local:
             path = url[7:] if url.startswith("file://") else url

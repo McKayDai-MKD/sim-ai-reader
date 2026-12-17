@@ -341,6 +341,39 @@ class C_Robustness(unittest.TestCase):
         finally:
             pathlib.Path(path).unlink(missing_ok=True)
 
+    def test_c4_remote_dot_html_url_is_fetched(self):
+        """以 .html/.htm 结尾的远程 URL 必须走网络抓取，不能当本地文件。
+
+        analyse() 曾按扩展名判本地，导致 https://example.com/about.html
+        被 open() 当成文件路径、直接报 [Errno 22] —— 而 README 的核心用法
+        就是直接喂 URL。这里打桩 fetch，断言远程 URL 确实触发抓取，
+        本地文件行为另由 c3 覆盖。
+        """
+        page = ("<body><h1>Acme Cookware Factory in Ningbo China</h1><p>"
+                "We manufacture and export. ISO 9001. " + FILLER + "</p></body>")
+        calls: list[str] = []
+
+        def fake_fetch(u, *a, **k):
+            calls.append(u)
+            return page
+
+        original = S.fetch
+        S.fetch = fake_fetch
+        try:
+            for u in ("https://example.com/about.html",
+                      "https://example.com/about.htm",
+                      "http://x.com/index.HTML"):
+                with self.subTest(url=u):
+                    calls.clear()
+                    r = S.analyse(u)
+                    self.assertTrue(r.get("ok"),
+                                    f"远程 .html URL 应成功分析，实测 {r.get('err')}")
+                    self.assertFalse(r.get("local"), f"{u} 不该判为本地文件")
+                    self.assertEqual(calls, [u], f"{u} 应触发且仅触发一次 fetch")
+                    self.assertEqual(r["h1"], "Acme Cookware Factory in Ningbo China")
+        finally:
+            S.fetch = original
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
